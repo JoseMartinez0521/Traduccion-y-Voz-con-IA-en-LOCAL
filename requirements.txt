@@ -1,0 +1,11 @@
+flask
+kokoro-onnx
+onnxruntime
+pydub
+soundfile
+pymupdf
+python-docx
+werkzeug
+transformers
+torch
+sentencepiece

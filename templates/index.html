@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kokoro and NLLB AI</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-glow: rgba(139, 92, 246, 0.5);
+            --secondary: #06b6d4;
+            --accent: #f472b6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --dark: #0a0a0f;
+            --dark-2: #12121a;
+            --dark-3: #1a1a2e;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text: #f1f5f9;
+            --text-muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-family: 'Space Grotesk', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(244, 114, 182, 0.08) 0%, transparent 60%);
+            animation: bgPulse 15s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.8;
+                transform: scale(1.1);
+            }
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            top: -200px;
+            left: -200px;
+            opacity: 0.3;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            bottom: -150px;
+            right: -150px;
+            opacity: 0.25;
+            animation-delay: -7s;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent);
+            top: 50%;
+            left: 50%;
+            opacity: 0.15;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            25% {
+                transform: translate(50px, -50px) rotate(90deg);
+            }
+
+            50% {
+                transform: translate(0, -100px) rotate(180deg);
+            }
+
+            75% {
+                transform: translate(-50px, -50px) rotate(270deg);
+            }
+        }
+
+        /* Grid Pattern Overlay */
+        .grid-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: gridMove 30s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(50px, 50px);
+            }
+        }
+
+        /* Main Container */
+        .app-container {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 30px;
+            min-height: 100vh;
+            align-items: start;
+        }
+
+        .app-container > .sidebar {
+            position: sticky;
+            top: 30px;
+            max-height: calc(100vh - 60px);
+        }
+
+        /* Header */
+        .header {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 0;
+            animation: slideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .logo-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 0 40px var(--primary-glow);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 40px var(--primary-glow);
+            }
+
+            50% {
+                box-shadow: 0 0 60px var(--primary-glow), 0 0 100px rgba(139, 92, 246, 0.3);
+            }
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 50%, var(--accent) 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Info Tooltip */
+        .info-tooltip-container {
+            position: relative;
+            display: inline-flex;
+            margin-left: 12px;
+        }
+
+        .info-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-muted);
+            font-family: 'Georgia', serif;
+            font-size: 14px;
+            font-style: italic;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .info-icon:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .info-tooltip {
+            position: absolute;
+            top: calc(100% + 15px);
+            left: 50%;
+            transform: translateX(-50%) scale(0.95);
+            width: 380px;
+            background: rgba(15, 15, 25, 0.98);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 20px;
+            padding: 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1000;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5), 0 0 40px rgba(139, 92, 246, 0.15);
+        }
+
+        .info-tooltip::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .info-tooltip::after {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 8px solid rgba(15, 15, 25, 0.98);
+        }
+
+        .info-tooltip-container:hover .info-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .info-tooltip-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(6, 182, 212, 0.1) 100%);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .info-tooltip-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .info-tooltip-content {
+            padding: 20px 22px;
+        }
+
+        .info-section {
+            margin-bottom: 16px;
+        }
+
+        .info-section:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .info-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .info-badge.kokoro {
+            background: linear-gradient(135deg, rgba(244, 114, 182, 0.2) 0%, rgba(244, 114, 182, 0.1) 100%);
+            border: 1px solid rgba(244, 114, 182, 0.4);
+            color: #f472b6;
+        }
+
+        .info-badge.nllb {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(6, 182, 212, 0.1) 100%);
+            border: 1px solid rgba(6, 182, 212, 0.4);
+            color: #06b6d4;
+        }
+
+        .info-section p {
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .info-section p strong {
+            color: var(--text);
+        }
+
+        .info-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            margin: 18px 0;
+        }
+
+        .info-features {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .info-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .feature-icon {
+            font-size: 1rem;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 32px;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(139, 92, 246, 0.3);
+            box-shadow: 0 0 60px rgba(139, 92, 246, 0.1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .main-content .glass-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .main-content .glass-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .main-content .glass-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .section-icon.purple {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .section-icon.cyan {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(6, 182, 212, 0.1) 100%);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .section-icon.pink {
+            background: linear-gradient(135deg, rgba(244, 114, 182, 0.2) 0%, rgba(244, 114, 182, 0.1) 100%);
+            border: 1px solid rgba(244, 114, 182, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .section-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Textarea */
+        .textarea-wrapper {
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15), 0 0 30px rgba(139, 92, 246, 0.1);
+        }
+
+        textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .textarea-actions {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.4);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-icon:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        /* Translator Section */
+        .translator-section {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .translator-section.expanded {
+            border-color: rgba(6, 182, 212, 0.4);
+            box-shadow: 0 0 40px rgba(6, 182, 212, 0.1);
+        }
+
+        .translator-header {
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .translator-header:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .translator-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .translator-badge {
+            padding: 6px 14px;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .translator-toggle {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .translator-section.expanded .translator-toggle {
+            transform: rotate(180deg);
+            background: var(--secondary);
+        }
+
+        .translator-content {
+            padding: 0 24px 24px;
+            display: none;
+            animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .translator-section.expanded .translator-content {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .lang-selector {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .lang-box {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 14px 18px;
+            transition: all 0.3s ease;
+        }
+
+        .lang-box:hover,
+        .lang-box:focus-within {
+            border-color: var(--secondary);
+        }
+
+        .lang-box label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .lang-box select {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .lang-box select:focus {
+            outline: none;
+        }
+
+        .lang-box select option {
+            background: var(--dark-2);
+            color: var(--text);
+        }
+
+        .swap-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            flex-shrink: 0;
+        }
+
+        .swap-btn:hover {
+            transform: rotate(180deg) scale(1.1);
+            box-shadow: 0 0 30px var(--primary-glow);
+        }
+
+        .btn-translate {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-translate::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-translate:hover::before {
+            left: 100%;
+        }
+
+        .btn-translate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-translate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .translation-status {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            font-size: 0.85rem;
+            text-align: center;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Voice Mixer */
+        .mixer-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: end;
+        }
+
+        .voice-column label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .voice-column select {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .voice-column select:hover,
+        .voice-column select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .voice-column select option {
+            background: var(--dark-2);
+        }
+
+        .weight-display {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 8px;
+        }
+
+        .mixer-slider-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mixer-slider-col span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 120px;
+            height: 8px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--primary-glow);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .mixer-toggle {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            transition: all 0.4s ease;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .toggle-switch input:checked+.toggle-slider {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        }
+
+        .toggle-switch input:checked+.toggle-slider::before {
+            transform: translateX(24px);
+        }
+
+        .preview-btn {
+            margin-left: auto;
+            padding: 10px 20px;
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            color: var(--primary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .preview-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* Speed Control */
+        .speed-control {
+            margin-top: 24px;
+        }
+
+        .speed-control label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .speed-slider-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .speed-slider-wrapper input[type="range"] {
+            flex: 1;
+            height: 6px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary), var(--accent));
+        }
+
+        .speed-value {
+            min-width: 60px;
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Main Action Button */
+        .btn-generate {
+            width: 100%;
+            padding: 20px 32px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-generate::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-generate:hover::before {
+            left: 100%;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 60px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-generate.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-generate.secondary:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Audio Player Section */
+        .player-section {
+            display: none;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .player-section.active {
+            display: block;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .player-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        .buffer-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .audio-player-wrapper {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            position: relative;
+        }
+
+        audio {
+            width: 100%;
+            height: 48px;
+            border-radius: 8px;
+        }
+
+        audio::-webkit-media-controls-panel {
+            background: transparent;
+        }
+
+        .download-ready {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 16px;
+            text-align: center;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--success) 0%, var(--secondary) 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            animation-delay: 0.4s;
+            display: flex;
+            flex-direction: column;
+            align-self: stretch;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .session-count {
+            padding: 4px 12px;
+            background: rgba(139, 92, 246, 0.2);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--primary);
+        }
+
+        .session-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .session-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .session-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .session-list::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 4px;
+        }
+
+        .session-item {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 16px 16px 16px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .session-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary), var(--accent));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 14px 0 0 14px;
+        }
+
+        .session-item:hover {
+            border-color: rgba(139, 92, 246, 0.3);
+            background: rgba(139, 92, 246, 0.08);
+        }
+
+        .session-item:hover::before {
+            opacity: 1;
+        }
+
+        .session-item.active {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .session-item.active::before {
+            opacity: 1;
+        }
+
+        .session-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .session-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .session-progress {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .session-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .session-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .session-btn.rename:hover {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--warning);
+        }
+
+        .session-btn.download:hover {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .session-btn.delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .empty-sessions {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-sessions-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 1000px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                grid-column: 1;
+            }
+
+            .sidebar {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 16px;
+            }
+
+            .glass-card {
+                padding: 20px;
+                border-radius: 20px;
+            }
+
+            .logo h1 {
+                font-size: 1.8rem;
+            }
+
+            .mixer-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .mixer-slider-col {
+                order: -1;
+            }
+
+            .lang-selector {
+                flex-direction: column;
+            }
+
+            .swap-btn {
+                align-self: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-gradient"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-pattern"></div>
+
+    <div class="app-container">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🎙️</div>
+                <h1>Kokoro NLLB AI</h1>
+                <div class="info-tooltip-container">
+                    <div class="info-icon">i</div>
+                    <div class="info-tooltip">
+                        <div class="info-tooltip-header">
+                            <span class="info-tooltip-title">Acerca de este proyecto</span>
+                        </div>
+                        <div class="info-tooltip-content">
+                            <div class="info-section">
+                                <div class="info-badge kokoro">Kokoro TTS</div>
+                                <p>Motor de síntesis de voz neuronal de alta calidad. Genera audio natural con múltiples voces y estilos. Modelo <strong>Kokoro-82M</strong> ejecutándose localmente via ONNX Runtime.</p>
+                            </div>
+                            <div class="info-section">
+                                <div class="info-badge nllb">NLLB-200</div>
+                                <p>Modelo de traducción de <strong>Meta AI</strong> que soporta 200 idiomas. Versión optimizada <strong>distilled-600M</strong> para traducción bidireccional español ↔ inglés.</p>
+                            </div>
+                            <div class="info-divider"></div>
+                            <div class="info-features">
+                                <div class="info-feature">
+                                    <span class="feature-icon">🔒</span>
+                                    <span>100% Local y Privado</span>
+                                </div>
+                                <div class="info-feature">
+                                    <span class="feature-icon">⚡</span>
+                                    <span>Sin conexión a internet requerida</span>
+                                </div>
+                                <div class="info-feature">
+                                    <span class="feature-icon">🎯</span>
+                                    <span>Modelos open-source</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="subtitle">Neural Voice Studio</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Text Input Section -->
+            <div class="glass-card">
+                <div class="section-header">
+                    <div class="section-icon purple">📝</div>
+                    <div>
+                        <div class="section-title">Texto</div>
+                        <div class="section-subtitle">Escribe, pega o sube un documento</div>
+                    </div>
+                </div>
+
+                <div class="textarea-wrapper">
+                    <textarea id="text"
+                        placeholder="Escribe aquí tu texto o sube un documento PDF, Word o TXT..."></textarea>
+                    <div class="textarea-actions">
+                        <input type="file" id="file-input" accept=".pdf,.docx,.txt" style="display: none;">
+                        <button class="btn-icon" id="upload-btn" title="Subir archivo">📄</button>
+                        <button class="btn-icon" id="clear-btn" title="Limpiar texto">🗑️</button>
+                    </div>
+                </div>
+
+                <!-- Translator -->
+                <div class="translator-section" id="translator-section">
+                    <div class="translator-header" onclick="toggleTranslator()">
+                        <div class="translator-header-left">
+                            <span class="translator-badge">AI</span>
+                            <span style="font-weight: 600;">Traductor Neural</span>
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">ES ↔ EN</span>
+                        </div>
+                        <div class="translator-toggle">▼</div>
+                    </div>
+                    <div class="translator-content">
+                        <div class="lang-selector">
+                            <div class="lang-box">
+                                <label>Idioma origen</label>
+                                <select id="source-lang">
+                                    <option value="en">🇺🇸 English</option>
+                                    <option value="es">🇪🇸 Español</option>
+                                </select>
+                            </div>
+                            <button class="swap-btn" id="swap-langs-btn" title="Intercambiar">⇄</button>
+                            <div class="lang-box">
+                                <label>Idioma destino</label>
+                                <select id="target-lang">
+                                    <option value="es">🇪🇸 Español</option>
+                                    <option value="en">🇺🇸 English</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn-translate" id="translate-btn">
+                            <span class="spinner" id="translate-spinner"></span>
+                            <span id="translate-btn-text">🌐 Traducir Texto</span>
+                        </button>
+                        <div class="translation-status" id="translation-status"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voice Settings -->
+            <div class="glass-card">
+                <div class="section-header">
+                    <div class="section-icon pink">🎚️</div>
+                    <div>
+                        <div class="section-title">Configuración de Voz</div>
+                        <div class="section-subtitle">Personaliza la voz y el estilo</div>
+                    </div>
+                </div>
+
+                <div class="mixer-grid" id="mixer-grid">
+                    <div class="voice-column">
+                        <label>Voz Principal</label>
+                        <select id="voice-a" class="voice-selector"></select>
+                        <div class="weight-display" id="weight-a-display">70%</div>
+                    </div>
+                    <div class="mixer-slider-col">
+                        <span>Balance</span>
+                        <input type="range" id="mixer-ratio" min="0" max="100" value="70">
+                    </div>
+                    <div class="voice-column">
+                        <label>Voz Secundaria</label>
+                        <select id="voice-b" class="voice-selector"></select>
+                        <div class="weight-display" id="weight-b-display">30%</div>
+                    </div>
+                </div>
+
+                <div class="mixer-toggle">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="use-mixer" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span style="font-size: 0.9rem;">Usar mezclador de voces</span>
+                    <button class="preview-btn" id="preview-blend-btn">▶ Escuchar mezcla</button>
+                </div>
+
+                <div id="single-voice-container" style="display: none; margin-top: 20px;">
+                    <label
+                        style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">Voz
+                        Individual</label>
+                    <select id="voice"
+                        style="width: 100%; padding: 14px 16px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text); font-family: inherit; font-size: 0.95rem;"></select>
+                </div>
+
+                <div class="speed-control">
+                    <label>Velocidad de lectura</label>
+                    <div class="speed-slider-wrapper">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">0.5x</span>
+                        <input type="range" id="speed" min="0.5" max="2.0" step="0.1" value="1.0">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">2.0x</span>
+                        <div class="speed-value" id="speed-display">1.0x</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action & Player -->
+            <div class="glass-card">
+                <button class="btn-generate" id="generate-btn">
+                    <span class="spinner" id="spinner"></span>
+                    <span id="btn-text">🚀 Comenzar Lectura</span>
+                </button>
+
+                <div class="player-section" id="player-section">
+                    <div class="player-info">
+                        <div class="player-status">
+                            <div class="status-dot"></div>
+                            <span id="status-bar">Reproduciendo...</span>
+                        </div>
+                        <div class="buffer-info" id="buffer-status"></div>
+                    </div>
+
+                    <div class="audio-player-wrapper">
+                        <div id="player-label"
+                            style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;"></div>
+                        <div style="position: relative; height: 48px;">
+                            <audio id="audio-player-a" controls></audio>
+                            <audio id="audio-player-b" controls style="display: none;"></audio>
+                        </div>
+                    </div>
+
+                    <div class="download-ready" id="download-zone" style="display: none;">
+                        <p style="margin-bottom: 16px; color: var(--text-muted);">✨ ¡Conversión completa!</p>
+                        <a id="download-link" href="#" class="btn-download">
+                            📥 Descargar Audio WAV
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Sidebar -->
+        <aside class="sidebar glass-card">
+            <div class="sidebar-header">
+                <span class="sidebar-title">📚 Mis Lecturas</span>
+                <span class="session-count" id="session-count">0</span>
+            </div>
+
+            <div class="session-list" id="session-list">
+                <div class="empty-sessions">
+                    <div class="empty-sessions-icon">📖</div>
+                    <p>No hay lecturas guardadas</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // DOM Elements
+        const voiceSelect = document.getElementById('voice');
+        const generateBtn = document.getElementById('generate-btn');
+        const textInput = document.getElementById('text');
+        const speedInput = document.getElementById('speed');
+        const speedDisplay = document.getElementById('speed-display');
+        const playerA = document.getElementById('audio-player-a');
+        const playerB = document.getElementById('audio-player-b');
+        const playerSection = document.getElementById('player-section');
+        const spinner = document.getElementById('spinner');
+        const btnText = document.getElementById('btn-text');
+        const statusBar = document.getElementById('status-bar');
+        const bufferStatus = document.getElementById('buffer-status');
+        const playerLabel = document.getElementById('player-label');
+        const fileInput = document.getElementById('file-input');
+        const uploadBtn = document.getElementById('upload-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const sessionList = document.getElementById('session-list');
+        const sessionCount = document.getElementById('session-count');
+        const downloadZone = document.getElementById('download-zone');
+        const downloadLink = document.getElementById('download-link');
+
+        // Mixer Elements
+        const useMixerCheck = document.getElementById('use-mixer');
+        const mixerGrid = document.getElementById('mixer-grid');
+        const singleVoiceContainer = document.getElementById('single-voice-container');
+        const voiceA = document.getElementById('voice-a');
+        const voiceB = document.getElementById('voice-b');
+        const mixerRatio = document.getElementById('mixer-ratio');
+        const weightADisplay = document.getElementById('weight-a-display');
+        const weightBDisplay = document.getElementById('weight-b-display');
+        const previewBlendBtn = document.getElementById('preview-blend-btn');
+
+        // Translator Elements
+        const translatorSection = document.getElementById('translator-section');
+        const sourceLang = document.getElementById('source-lang');
+        const targetLang = document.getElementById('target-lang');
+        const swapLangsBtn = document.getElementById('swap-langs-btn');
+        const translateBtn = document.getElementById('translate-btn');
+        const translateSpinner = document.getElementById('translate-spinner');
+        const translateBtnText = document.getElementById('translate-btn-text');
+        const translationStatus = document.getElementById('translation-status');
+
+        // State
+        let currentProjectId = null;
+        let totalChunks = 0;
+        let currentChunkIndex = -1;
+        let activePlayer = 'A';
+        let isSessionResumed = false;
+        let pregenerationIndex = 0;
+        let isPregenerating = false;
+        const BUFFER_TARGET = 15;
+
+        // Translator Functions
+        function toggleTranslator() {
+            translatorSection.classList.toggle('expanded');
+        }
+
+        swapLangsBtn.onclick = () => {
+            const temp = sourceLang.value;
+            sourceLang.value = targetLang.value;
+            targetLang.value = temp;
+        };
+
+        translateBtn.onclick = async () => {
+            const text = textInput.value.trim();
+            if (!text) {
+                showTranslationStatus('⚠️ Escribe texto para traducir', 'warning');
+                return;
+            }
+
+            if (sourceLang.value === targetLang.value) {
+                showTranslationStatus('⚠️ Selecciona idiomas diferentes', 'warning');
+                return;
+            }
+
+            translateBtn.disabled = true;
+            translateSpinner.style.display = 'block';
+            translateBtnText.textContent = 'Traduciendo...';
+            showTranslationStatus('⏳ Primera traducción puede tardar 2-3 min (descarga del modelo)...', 'info');
+
+            try {
+                const res = await fetch('/api/translate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        text: text,
+                        source: sourceLang.value,
+                        target: targetLang.value
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.error) {
+                    showTranslationStatus('❌ ' + data.error, 'error');
+                } else {
+                    textInput.value = data.translated_text;
+                    showTranslationStatus('✅ Traducción completada - ¡Listo para escuchar!', 'success');
+
+                    // Reset session state
+                    if (isSessionResumed) {
+                        isSessionResumed = false;
+                        currentProjectId = null;
+                        btnText.textContent = "🚀 Comenzar Lectura";
+                        generateBtn.classList.remove('secondary');
+                    }
+                }
+            } catch (err) {
+                showTranslationStatus('❌ Error de conexión', 'error');
+                console.error(err);
+            } finally {
+                translateBtn.disabled = false;
+                translateSpinner.style.display = 'none';
+                translateBtnText.textContent = '🌐 Traducir Texto';
+            }
+        };
+
+        function showTranslationStatus(message, type) {
+            translationStatus.textContent = message;
+            const colors = {
+                success: '#10b981',
+                error: '#ef4444',
+                warning: '#f59e0b',
+                info: '#64748b'
+            };
+            translationStatus.style.color = colors[type] || colors.info;
+        }
+
+        // Voice Loading
+        async function loadVoices() {
+            try {
+                const res = await fetch('/api/voices');
+                const voices = await res.json();
+                const groups = {};
+                voices.forEach(v => {
+                    if (!groups[v.group]) groups[v.group] = [];
+                    groups[v.group].push(v);
+                });
+
+                [voiceSelect, voiceA, voiceB].forEach(select => {
+                    select.innerHTML = '';
+                    for (const gName in groups) {
+                        const group = document.createElement('optgroup');
+                        group.label = gName;
+                        groups[gName].forEach(v => {
+                            const opt = document.createElement('option');
+                            opt.value = v.id;
+                            opt.textContent = v.label;
+                            opt.dataset.lang = v.lang;
+                            if (select === voiceA && v.id === 'ef_dora') opt.selected = true;
+                            if ((select === voiceB || select === voiceSelect) && v.id === 'em_alex') opt.selected = true;
+                            group.appendChild(opt);
+                        });
+                        select.appendChild(group);
+                    }
+                });
+            } catch (err) {
+                console.error('Error loading voices', err);
+            }
+        }
+
+        // Session Management
+        async function loadSessions() {
+            try {
+                const res = await fetch('/api/projects');
+                const projects = await res.json();
+                sessionCount.textContent = projects.length;
+
+                if (projects.length === 0) {
+                    sessionList.innerHTML = `
+                        <div class="empty-sessions">
+                            <div class="empty-sessions-icon">📖</div>
+                            <p>No hay lecturas guardadas</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                sessionList.innerHTML = '';
+                projects.sort((a, b) => b.id.localeCompare(a.id)).forEach(p => {
+                    const progress = Math.round((p.completed_chunks / p.total_chunks) * 100);
+                    const item = document.createElement('div');
+                    item.className = `session-item ${currentProjectId === p.id ? 'active' : ''}`;
+                    item.onclick = (e) => {
+                        if (!e.target.closest('.session-btn')) resumeProject(p);
+                    };
+
+                    item.innerHTML = `
+                        <div class="session-name">${p.name}</div>
+                        <div class="session-meta">
+                            <span class="session-progress">${p.total_chunks} partes • ${progress}%</span>
+                            <div class="session-actions">
+                                <button class="session-btn rename" onclick="renameSession(event, '${p.id}', '${p.name.replace(/'/g, "\\'")}')">✏️</button>
+                                ${p.is_finished ? `<a href="/api/projects/${p.id}/download" class="session-btn download" onclick="event.stopPropagation()">📥</a>` : ''}
+                                <button class="session-btn delete" onclick="deleteSession(event, '${p.id}')">×</button>
+                            </div>
+                        </div>
+                    `;
+                    sessionList.appendChild(item);
+                });
+            } catch (err) {
+                console.error('Error loading sessions', err);
+            }
+        }
+
+        async function deleteSession(event, projectId) {
+            event.stopPropagation();
+            if (!confirm('¿Eliminar esta lectura?')) return;
+            await deleteProjectById(projectId);
+        }
+
+        async function renameSession(event, projectId, oldName) {
+            event.stopPropagation();
+            const newName = prompt('Nuevo nombre:', oldName);
+            if (!newName || newName === oldName) return;
+
+            try {
+                const res = await fetch(`/api/projects/${projectId}/rename`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: newName })
+                });
+                if (res.ok) loadSessions();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Pre-generation System
+        async function runPregenerator() {
+            if (isPregenerating || !currentProjectId) return;
+            isPregenerating = true;
+
+            try {
+                const targetId = currentProjectId;
+                const resP = await fetch(`/api/projects/${targetId}`);
+                const p = await resP.json();
+
+                if (targetId !== currentProjectId) {
+                    isPregenerating = false;
+                    return;
+                }
+
+                if (!p || !p.chunks) throw new Error('Project not found');
+
+                let actualCompleted = p.completed_chunks;
+                if (pregenerationIndex < actualCompleted) {
+                    pregenerationIndex = actualCompleted;
+                }
+
+                while (pregenerationIndex < totalChunks && p.chunks[pregenerationIndex].status === 'completed') {
+                    pregenerationIndex++;
+                }
+
+                if (pregenerationIndex >= totalChunks || p.is_finished) {
+                    bufferStatus.textContent = `✓ Lectura preparada (${totalChunks} partes)`;
+                    showDownloadButton();
+                    isPregenerating = false;
+                    return;
+                }
+
+                const idx = pregenerationIndex;
+                bufferStatus.textContent = `⚡ Preparando ${idx + 1}/${totalChunks}...`;
+
+                const res = await fetch(`/api/projects/${currentProjectId}/chunk/${idx}/prepare`, { method: 'POST' });
+                if (res.ok && targetId === currentProjectId) {
+                    pregenerationIndex++;
+                    if (idx === currentChunkIndex + 1) preloadNextAudio();
+                }
+            } catch (err) {
+                console.error("Pregeneration error:", err);
+                bufferStatus.textContent = "⚠️ Error de buffer, reintentando...";
+            }
+
+            isPregenerating = false;
+            if (currentProjectId) setTimeout(runPregenerator, 1500);
+        }
+
+        function preloadNextAudio() {
+            const nextIdx = currentChunkIndex + 1;
+            if (nextIdx >= totalChunks) return;
+
+            const inactivePlayer = activePlayer === 'A' ? playerB : playerA;
+            const targetSrc = `${window.location.origin}/api/projects/${currentProjectId}/chunk/${nextIdx}`;
+            if (!inactivePlayer.src.includes(targetSrc)) {
+                inactivePlayer.src = targetSrc;
+                inactivePlayer.load();
+            }
+        }
+
+        async function playNextChunk() {
+            const nextIdx = currentChunkIndex + 1;
+            if (nextIdx >= totalChunks) {
+                statusBar.textContent = "✓ Lectura completada";
+                showDownloadButton();
+                return;
+            }
+
+            const currentPlayer = activePlayer === 'A' ? playerA : playerB;
+            const nextPlayer = activePlayer === 'A' ? playerB : playerA;
+
+            currentChunkIndex = nextIdx;
+
+            const targetSrc = `${window.location.origin}/api/projects/${currentProjectId}/chunk/${currentChunkIndex}`;
+
+            try {
+                // Verificar si el archivo existe antes de cargar
+                const checkResponse = await fetch(targetSrc, { method: 'HEAD' });
+                if (!checkResponse.ok) {
+                    throw new Error('Archivo no encontrado');
+                }
+
+                if (!currentPlayer.src.includes(targetSrc)) {
+                    statusBar.textContent = `⌛ Cargando parte ${nextIdx + 1}...`;
+                    currentPlayer.src = targetSrc;
+                    await currentPlayer.load();
+                }
+
+                playerSection.classList.add('active');
+                currentPlayer.style.display = 'block';
+                nextPlayer.style.display = 'none';
+
+                playerLabel.textContent = `🔊 Parte ${currentChunkIndex + 1} de ${totalChunks}`;
+
+                try {
+                    await currentPlayer.play();
+                    statusBar.textContent = "▶ Reproduciendo";
+                } catch (err) {
+                    statusBar.textContent = "Haz clic en Play para comenzar";
+                }
+
+                preloadNextAudio();
+
+                currentPlayer.onended = () => {
+                    activePlayer = activePlayer === 'A' ? 'B' : 'A';
+                    playNextChunk();
+                    loadSessions();
+                };
+            } catch (err) {
+                // Archivo no encontrado - eliminar proyecto corrupto
+                console.error('Error cargando chunk:', err);
+                statusBar.textContent = "❌ Archivo no encontrado";
+
+                if (currentProjectId && confirm('Esta lectura tiene archivos corruptos o faltantes. ¿Deseas eliminarla?')) {
+                    await deleteProjectById(currentProjectId);
+                }
+            }
+        }
+
+        async function deleteProjectById(projectId) {
+            try {
+                const res = await fetch(`/api/projects/${projectId}/delete`, { method: 'DELETE' });
+                if (res.ok) {
+                    if (currentProjectId === projectId) {
+                        currentProjectId = null;
+                        isSessionResumed = false;
+                        playerSection.classList.remove('active');
+                        textInput.value = '';
+                        btnText.textContent = "🚀 Comenzar Lectura";
+                        generateBtn.classList.remove('secondary');
+                        statusBar.textContent = "";
+                    }
+                    loadSessions();
+                }
+            } catch (err) {
+                console.error('Error eliminando proyecto:', err);
+            }
+        }
+
+        async function initializeProject(project, isResuming) {
+            currentProjectId = project.id;
+            totalChunks = project.total_chunks;
+            pregenerationIndex = project.completed_chunks;
+            isSessionResumed = true;
+
+            // Si el proyecto está terminado y se reanuda, empezar desde el principio
+            if (project.is_finished && isResuming) {
+                currentChunkIndex = -1;
+            } else {
+                currentChunkIndex = project.completed_chunks - 1;
+                if (currentChunkIndex < -1) currentChunkIndex = -1;
+            }
+
+            textInput.value = isResuming ? `Sesión: ${project.name}` : textInput.value;
+
+            playerSection.classList.add('active');
+            loadSessions();
+            runPregenerator();
+
+            if (project.is_finished) {
+                showDownloadButton();
+                // Habilitar botón y reproducir
+                generateBtn.disabled = false;
+                btnText.textContent = "▶ Reproducir";
+                generateBtn.classList.add('secondary');
+                playNextChunk();
+            } else {
+                downloadZone.style.display = 'none';
+                statusBar.textContent = "⏳ Preparando buffer inicial...";
+
+                // Habilitar botón inmediatamente
+                generateBtn.disabled = false;
+                btnText.textContent = "▶ Reproducir";
+                generateBtn.classList.add('secondary');
+
+                const waitBuffer = async () => {
+                    if (currentProjectId !== project.id) return;
+
+                    const targetBuffer = Math.min(totalChunks, currentChunkIndex + 3);
+                    if (pregenerationIndex >= targetBuffer || project.completed_chunks > 0) {
+                        playNextChunk();
+                    } else {
+                        statusBar.textContent = `⏳ Buffer: ${pregenerationIndex}/${targetBuffer}`;
+                        setTimeout(waitBuffer, 1000);
+                    }
+                };
+                waitBuffer();
+            }
+        }
+
+        async function resumeProject(project) {
+            playerA.play().then(() => playerA.pause()).catch(() => { });
+            playerB.play().then(() => playerB.pause()).catch(() => { });
+            initializeProject(project, true);
+        }
+
+        function showDownloadButton() {
+            downloadLink.href = `/api/projects/${currentProjectId}/download`;
+            downloadZone.style.display = 'block';
+        }
+
+        function updateControlBtn(isPlaying) {
+            generateBtn.disabled = false;
+            if (isPlaying) {
+                btnText.textContent = "⏸ Pausar";
+                generateBtn.classList.add('secondary');
+            } else {
+                btnText.textContent = isSessionResumed ? "▶ Reproducir" : "🚀 Comenzar Lectura";
+                generateBtn.classList.toggle('secondary', isSessionResumed);
+            }
+        }
+
+        [playerA, playerB].forEach(p => {
+            p.addEventListener('play', () => updateControlBtn(true));
+            p.addEventListener('pause', () => updateControlBtn(false));
+            p.addEventListener('ended', () => {
+                if (currentChunkIndex >= totalChunks - 1) updateControlBtn(false);
+            });
+        });
+
+        // Mixer Events
+        useMixerCheck.onchange = () => {
+            mixerGrid.style.display = useMixerCheck.checked ? 'grid' : 'none';
+            singleVoiceContainer.style.display = useMixerCheck.checked ? 'none' : 'block';
+            document.querySelector('.mixer-toggle .preview-btn').style.display = useMixerCheck.checked ? 'block' : 'none';
+        };
+
+        mixerRatio.oninput = () => {
+            const val = mixerRatio.value;
+            weightADisplay.textContent = `${val}%`;
+            weightBDisplay.textContent = `${100 - val}%`;
+        };
+
+        previewBlendBtn.onclick = async () => {
+            const text = "Hola, esta es una prueba de mi voz personalizada.";
+            const weightA = mixerRatio.value / 100;
+            const weightB = (100 - mixerRatio.value) / 100;
+            const voiceSpec = `${voiceA.value}:${weightA.toFixed(2)},${voiceB.value}:${weightB.toFixed(2)}`;
+            const lang = voiceA.options[voiceA.selectedIndex].dataset.lang;
+
+            previewBlendBtn.disabled = true;
+            previewBlendBtn.textContent = "⏳...";
+
+            try {
+                const res = await fetch('/api/speak', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, voice: voiceSpec, speed: 1.0, lang })
+                });
+                const blob = await res.blob();
+                const audio = new Audio(URL.createObjectURL(blob));
+                audio.play();
+            } catch (err) {
+                alert('Error en preview');
+            } finally {
+                previewBlendBtn.disabled = false;
+                previewBlendBtn.textContent = "▶ Escuchar mezcla";
+            }
+        };
+
+        // Other Events
+        textInput.oninput = () => {
+            if (isSessionResumed && !textInput.value.startsWith("Sesión:")) {
+                isSessionResumed = false;
+                currentProjectId = null;
+                btnText.textContent = "🚀 Comenzar Lectura";
+                generateBtn.classList.remove('secondary');
+            }
+        };
+
+        speedInput.oninput = () => speedDisplay.textContent = speedInput.value + 'x';
+
+        uploadBtn.onclick = () => fileInput.click();
+
+        clearBtn.onclick = () => {
+            textInput.value = '';
+            isSessionResumed = false;
+            currentProjectId = null;
+            btnText.textContent = "🚀 Comenzar Lectura";
+            generateBtn.classList.remove('secondary');
+        };
+
+        fileInput.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            uploadBtn.textContent = '⏳';
+
+            try {
+                const res = await fetch('/api/extract', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data.text) textInput.value = data.text;
+            } catch (err) {
+                alert('Error al subir archivo');
+            } finally {
+                uploadBtn.textContent = '📄';
+            }
+        };
+
+        generateBtn.onclick = async () => {
+            playerA.play().then(() => playerA.pause()).catch(() => { });
+            playerB.play().then(() => playerB.pause()).catch(() => { });
+
+            const text = textInput.value;
+            if (!text.trim()) return alert('Escribe algo primero');
+
+            if (currentProjectId && isSessionResumed) {
+                const currentPlayer = activePlayer === 'A' ? playerA : playerB;
+                if (currentPlayer.paused) {
+                    currentPlayer.play().catch(() => {
+                        statusBar.textContent = "Haz clic en Play del reproductor";
+                    });
+                } else {
+                    currentPlayer.pause();
+                }
+                return;
+            }
+
+            generateBtn.disabled = true;
+            spinner.style.display = 'block';
+            btnText.textContent = 'Inicializando...';
+
+            let voiceFinal = voiceSelect.value;
+            let langFinal = voiceSelect.options[voiceSelect.selectedIndex]?.dataset.lang || 'es';
+
+            if (useMixerCheck.checked) {
+                const weightA = mixerRatio.value / 100;
+                const weightB = (100 - mixerRatio.value) / 100;
+                voiceFinal = `${voiceA.value}:${weightA.toFixed(2)},${voiceB.value}:${weightB.toFixed(2)}`;
+                langFinal = voiceA.options[voiceA.selectedIndex].dataset.lang;
+            }
+
+            try {
+                const res = await fetch('/api/projects/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: text.substring(0, 30),
+                        text: text,
+                        voice: voiceFinal,
+                        speed: speedInput.value,
+                        lang: langFinal
+                    })
+                });
+
+                const data = await res.json();
+                if (data.project_id) {
+                    const resP = await fetch(`/api/projects/${data.project_id}`);
+                    const project = await resP.json();
+                    initializeProject(project, false);
+                }
+            } catch (err) {
+                alert('Error al iniciar');
+            } finally {
+                generateBtn.disabled = false;
+                spinner.style.display = 'none';
+                btnText.textContent = '🚀 Comenzar Lectura';
+            }
+        };
+
+        // Initialize
+        loadVoices();
+        loadSessions();
+    </script>
+</body>
+
+</html>
